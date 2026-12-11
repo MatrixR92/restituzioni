@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Restituzioni">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Restituzioni</title>
+<style>
+  :root{
+    --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --muted:#8e8e93; --line:#e5e5ea;
+    --accent:#007aff; --good:#34c759; --danger:#ff3b30; --field:#f2f2f7;
+    --track:#e5e5ea;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --muted:#8e8e93; --line:#2c2c2e;
+      --accent:#0a84ff; --good:#30d158; --danger:#ff453a; --field:#2c2c2e;
+      --track:#3a3a3c;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{
+    font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
+            calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 16px);
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 4px 2px}
+  .sub{color:var(--muted);margin:0 4px 20px;min-height:1.4em}
+  h2{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:24px 16px 8px}
+  .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+  [hidden]{display:none!important}
+
+  /* riepilogo */
+  .label{font-size:15px;color:var(--muted)}
+  .big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:2px 0 14px;font-variant-numeric:tabular-nums}
+  .bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+  .bar>span{display:block;height:100%;width:0;background:var(--good);border-radius:5px;transition:width .4s ease}
+  .row{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .done{color:var(--good);font-weight:600}
+
+  /* form */
+  label.f{display:block;margin-bottom:12px}
+  label.f>span{display:block;font-size:13px;color:var(--muted);margin:0 2px 6px}
+  input{
+    width:100%;font:inherit;font-size:17px;color:var(--text);background:var(--field);
+    border:0;border-radius:10px;padding:12px;outline:none;-webkit-appearance:none;appearance:none;min-height:46px
+  }
+  input:focus{box-shadow:0 0 0 2px var(--accent)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{
+    font:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px;padding:13px 16px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent
+  }
+  .primary{width:100%;background:var(--accent);color:#fff}
+  .primary:active{opacity:.8}
+  .plain{background:transparent;color:var(--accent);padding:8px 0;font-weight:400}
+  .danger{color:var(--danger)}
+
+  /* causale */
+  .causale{margin-top:12px;padding:12px;border-radius:10px;background:var(--field);font-size:15px}
+  .causale p{margin:0 0 8px;color:var(--muted);font-size:13px}
+  .causale code{font:15px/1.4 ui-monospace,Menlo,monospace;display:block;word-break:break-word;margin-bottom:6px}
+
+  /* lista */
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  li:first-child{border-top:0}
+  .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+  .info{flex:1;min-width:0}
+  .info b{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+  .info small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .act{display:flex;gap:4px}
+  .icon{background:transparent;padding:8px;border-radius:8px;color:var(--accent);font-size:14px;font-weight:400}
+  .icon.del{color:var(--danger)}
+  .empty{color:var(--muted);text-align:center;padding:8px 0;margin:0}
+
+  details summary{list-style:none;cursor:pointer;color:var(--accent);padding:4px 0}
+  details summary::-webkit-details-marker{display:none}
+  details[open] summary{margin-bottom:12px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:4px}
+  .note{font-size:13px;color:var(--muted);margin:8px 2px 0}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);
+    background:rgba(60,60,67,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;
+    opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Restituzioni</h1>
+  <p class="sub" id="sub"></p>
+
+  <!-- Prima configurazione -->
+  <section id="setup" hidden>
+    <div class="card">
+      <form id="setupForm" autocomplete="off">
+        <label class="f"><span>A chi restituisci (facoltativo)</span>
+          <input name="nome" placeholder="es. zio Paolo"></label>
+        <div class="two">
+          <label class="f"><span>Importo del prestito</span>
+            <input name="totale" inputmode="decimal" placeholder="0,00 €" required></label>
+          <label class="f"><span>Data del prestito</span>
+            <input name="dataPrestito" type="date"></label>
+        </div>
+        <button class="primary" type="submit">Inizia</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="main" hidden>
+    <div class="card">
+      <div class="label">Ancora da restituire</div>
+      <div class="big" id="residuo">0,00 €</div>
+      <div class="bar"><span id="barra"></span></div>
+      <div class="row"><span id="pagato"></span><span id="pct"></span></div>
+      <div class="row"><span id="numero"></span><span id="ultimo"></span></div>
+    </div>
+
+    <h2>Nuovo versamento</h2>
+    <div class="card">
+      <form id="addForm" autocomplete="off">
+        <div class="two">
+          <label class="f"><span>Importo</span>
+            <input name="importo" inputmode="decimal" placeholder="0,00 €" required></label>
+          <label class="f"><span>Data</span>
+            <input name="data" type="date" required></label>
+        </div>
+        <label class="f"><span>Nota (facoltativa)</span>
+          <input name="nota" placeholder="es. tredicesima"></label>
+        <button class="primary" type="submit">Aggiungi versamento</button>
+      </form>
+      <div class="causale" id="causaleBox">
+        <p>Causale per il prossimo bonifico</p>
+        <code id="causaleTxt"></code>
+        <button class="plain" type="button" id="copiaCausale">Copia causale</button>
+      </div>
+    </div>
+
+    <h2>Versamenti</h2>
+    <div class="card"><ul id="lista"></ul></div>
+
+    <h2>Impostazioni</h2>
+    <div class="card">
+      <details>
+        <summary>Modifica prestito e backup</summary>
+        <form id="editForm" autocomplete="off">
+          <label class="f"><span>A chi restituisci</span>
+            <input name="nome" placeholder="es. zio Paolo"></label>
+          <div class="two">
+            <label class="f"><span>Importo del prestito</span>
+              <input name="totale" inputmode="decimal" required></label>
+            <label class="f"><span>Data del prestito</span>
+              <input name="dataPrestito" type="date"></label>
+          </div>
+          <button class="primary" type="submit">Salva modifiche</button>
+        </form>
+        <div class="btns" style="margin-top:12px">
+          <button class="plain" type="button" id="esporta">Esporta backup</button>
+          <button class="plain" type="button" id="importaBtn">Importa backup</button>
+          <button class="plain danger" type="button" id="reset">Cancella tutto</button>
+        </div>
+        <input type="file" id="importaFile" accept="application/json,.json" hidden>
+        <p class="note">I dati restano solo su questo dispositivo. Fai un backup ogni tanto: se cancelli l'app o i dati del browser, si perdono.</p>
+      </details>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const KEY = 'restituzioni.v1';
+  const $ = s => document.querySelector(s);
+  const eur = new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR', useGrouping:'always'});
+  const money = c => eur.format(c / 100);
+
+  /* ---------- dati ---------- */
+  function vuoto(){ return {nome:'', totale:0, dataPrestito:'', pagamenti:[]}; }
+  function valido(s){
+    return s && typeof s === 'object' && Number.isFinite(s.totale) && Array.isArray(s.pagamenti) &&
+      s.pagamenti.every(p => p && Number.isFinite(p.cents) && typeof p.data === 'string');
+  }
+  function load(){
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (valido(s)) return s; } catch(e){}
+    return vuoto();
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast('Impossibile salvare su questo dispositivo'); }
+  }
+  let state = load();
+
+  // Chiede al browser di non cancellare i dati quando lo spazio scarseggia
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+  /* ---------- utilità ---------- */
+  function toCents(str){
+    let s = String(str || '').trim().replace(/[€\s]/g, '');
+    if (!s) return NaN;
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');           // 1.250,50
+    else if (!((s.match(/\./g) || []).length === 1 && /\.\d{1,2}$/.test(s)))  // 1.250 → 1250
+      s = s.replace(/\./g, '');
+    const n = Number(s);
+    return Number.isFinite(n) ? Math.round(n * 100) : NaN;
+  }
+  function centsToInput(c){ return c ? (c / 100).toFixed(2).replace('.', ',') : ''; }
+  function oggi(){
+    const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+  function dataLunga(iso){
+    return new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'});
+  }
+  function dataBreve(iso){
+    return new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'});
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function ordinati(){
+    return [...state.pagamenti].sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
+  }
+  function causale(n){
+    const del = state.dataPrestito ? ' del ' + dataBreve(state.dataPrestito) : '';
+    return 'Restituzione prestito infruttifero' + del + ' - rata n. ' + n;
+  }
+  let toastTimer;
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  async function copia(testo){
+    try { await navigator.clipboard.writeText(testo); }
+    catch(e){
+      const ta = document.createElement('textarea'); ta.value = testo;
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand('copy'); } catch(_){} ta.remove();
+    }
+    toast('Causale copiata');
+  }
+
+  /* ---------- interfaccia ---------- */
+  function render(){
+    const inSetup = !state.totale;
+    $('#setup').hidden = !inSetup;
+    $('#main').hidden = inSetup;
+    $('#sub').textContent = state.nome ? 'Prestito da ' + state.nome : '';
+    if (inSetup) return;
+
+    const lista = ordinati();
+    const pagato = lista.reduce((s, p) => s + p.cents, 0);
+    const residuo = Math.max(state.totale - pagato, 0);
+    const pct = Math.min(100, pagato / state.totale * 100);
+
+    $('#residuo').textContent = money(residuo);
+    $('#barra').style.width = pct + '%';
+    $('#pagato').textContent = 'Restituiti ' + money(pagato) + ' di ' + money(state.totale);
+    $('#pct').innerHTML = residuo === 0 ? '<span class="done">Saldato!</span>' : pct.toFixed(0) + '%';
+    $('#numero').textContent = lista.length === 1 ? '1 versamento' : lista.length + ' versamenti';
+    $('#ultimo').textContent = lista.length ? 'Ultimo: ' + dataLunga(lista[lista.length - 1].data) : '';
+
+    const ul = $('#lista');
+    if (!lista.length){
+      ul.innerHTML = '<li><p class="empty" style="flex:1">Nessun versamento ancora</p></li>';
+    } else {
+      ul.innerHTML = lista.map((p, i) => ({...p, n: i + 1})).reverse().map(p => `
+        <li>
+          <div class="n">${p.n}</div>
+          <div class="info">
+            <b>${money(p.cents)}</b>
+            <small>${dataLunga(p.data)}${p.nota ? ' · ' + esc(p.nota) : ''}</small>
+          </div>
+          <div class="act">
+            <button class="icon" data-copia="${p.n}" aria-label="Copia causale">Causale</button>
+            <button class="icon del" data-del="${p.id}" aria-label="Elimina">Elimina</button>
+          </div>
+        </li>`).join('');
+    }
+
+    $('#causaleTxt').textContent = causale(lista.length + 1);
+
+    const ef = $('#editForm');
+    ef.nome.value = state.nome || '';
+    ef.totale.value = centsToInput(state.totale);
+    ef.dataPrestito.value = state.dataPrestito || '';
+  }
+
+  /* ---------- eventi ---------- */
+  $('#setupForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, tot = toCents(f.totale.value);
+    if (!(tot > 0)) { toast('Inserisci un importo valido'); return; }
+    state.nome = f.nome.value.trim();
+    state.totale = tot;
+    state.dataPrestito = f.dataPrestito.value;
+    save(); render();
+  });
+
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, c = toCents(f.importo.value);
+    if (!(c > 0)) { toast('Inserisci un importo valido'); return; }
+    if (!f.data.value) { toast('Scegli una data'); return; }
+    state.pagamenti.push({id: Date.now(), data: f.data.value, cents: c, nota: f.nota.value.trim()});
+    save();
+    f.importo.value = ''; f.nota.value = ''; f.data.value = oggi();
+    render();
+    toast('Versamento aggiunto');
+  });
+
+  $('#copiaCausale').addEventListener('click', () => copia($('#causaleTxt').textContent));
+
+  $('#lista').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.copia) copia(causale(b.dataset.copia));
+    if (b.dataset.del){
+      const id = Number(b.dataset.del);
+      const p = state.pagamenti.find(x => x.id === id);
+      if (p && confirm('Eliminare il versamento di ' + money(p.cents) + ' del ' + dataLunga(p.data) + '?')){
+        state.pagamenti = state.pagamenti.filter(x => x.id !== id);
+        save(); render(); toast('Versamento eliminato');
+      }
+    }
+  });
+
+  $('#editForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, tot = toCents(f.totale.value);
+    if (!(tot > 0)) { toast('Inserisci un importo valido'); return; }
+    state.nome = f.nome.value.trim();
+    state.totale = tot;
+    state.dataPrestito = f.dataPrestito.value;
+    save(); render(); toast('Modifiche salvate');
+  });
+
+  $('#esporta').addEventListener('click', async () => {
+    const nome = 'restituzioni-' + oggi() + '.json';
+    const file = new File([JSON.stringify(state, null, 2)], nome, {type: 'application/json'});
+    if (navigator.canShare && navigator.canShare({files: [file]})){
+      try { await navigator.share({files: [file], title: 'Backup restituzioni'}); return; }
+      catch(err){ if (err.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  $('#importaBtn').addEventListener('click', () => $('#importaFile').click());
+  $('#importaFile').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    try {
+      const s = JSON.parse(await file.text());
+      if (!valido(s)) throw new Error();
+      if (!confirm('Sostituire i dati attuali con quelli del backup (' + s.pagamenti.length + ' versamenti)?')) return;
+      state = {nome: s.nome || '', totale: s.totale, dataPrestito: s.dataPrestito || '',
+               pagamenti: s.pagamenti.map((p, i) => ({id: p.id || Date.now() + i, data: p.data, cents: p.cents, nota: p.nota || ''}))};
+      save(); render(); toast('Backup importato');
+    } catch(_) { toast('File di backup non valido'); }
+  });
+
+  $('#reset').addEventListener('click', () => {
+    if (confirm('Cancellare prestito e versamenti da questo dispositivo? Non si può annullare.')){
+      state = vuoto(); save(); render();
+    }
+  });
+
+  /* ---------- avvio ---------- */
+  $('#addForm').data.value = oggi();
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
